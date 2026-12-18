@@ -1,0 +1,17 @@
+{
+  "mandya": {"name": "Mandya", "latitude": 12.524, "longitude": 76.896},
+  "mysuru": {"name": "Mysuru", "latitude": 12.295, "longitude": 76.639},
+  "bengaluru": {"name": "Bengaluru", "latitude": 12.971, "longitude": 77.594},
+  "bengaluru_rural": {"name": "Bengaluru Rural", "latitude": 13.227, "longitude": 77.575},
+  "kolar": {"name": "Kolar", "latitude": 13.136, "longitude": 78.134},
+  "chikkaballapur": {"name": "Chikkaballapur", "latitude": 13.435, "longitude": 77.727},
+  "ramanagara": {"name": "Ramanagara", "latitude": 12.721, "longitude": 77.281},
+  "tumakuru": {"name": "Tumakuru", "latitude": 13.337, "longitude": 77.102},
+  "hassan": {"name": "Hassan", "latitude": 13.007, "longitude": 76.103},
+  "shivamogga": {"name": "Shivamogga", "latitude": 13.929, "longitude": 75.568},
+  "dharwad": {"name": "Dharwad", "latitude": 15.458, "longitude": 75.007},
+  "belagavi": {"name": "Belagavi", "latitude": 15.849, "longitude": 74.497},
+  "raichur": {"name": "Raichur", "latitude": 16.207, "longitude": 77.346},
+  "kalaburagi": {"name": "Kalaburagi", "latitude": 17.329, "longitude": 76.834},
+  "ballari": {"name": "Ballari", "latitude": 15.139, "longitude": 76.921}
+}

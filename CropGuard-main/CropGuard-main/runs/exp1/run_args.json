@@ -1,0 +1,27 @@
+{
+  "mode": "lab_to_field",
+  "epochs": 10,
+  "batch_size": 16,
+  "lr": 0.0001,
+  "seed": 42,
+  "device": "cuda",
+  "git_commit": "ff8277ef3f01f66f3f5955c95e6dc3aa2f83929d",
+  "manifest_sha256": "2dec33eef612cb5dd42161d3995bf82c3a86241d68a4c642cc794b2118107559",
+  "class_list": [
+    "pepper__bacterial_spot",
+    "pepper__healthy",
+    "potato__early_blight",
+    "potato__healthy",
+    "potato__late_blight",
+    "tomato__bacterial_spot",
+    "tomato__early_blight",
+    "tomato__healthy",
+    "tomato__late_blight",
+    "tomato__leaf_mold",
+    "tomato__mosaic_virus",
+    "tomato__septoria_leaf_spot",
+    "tomato__spider_mites",
+    "tomato__target_spot",
+    "tomato__yellow_leaf_curl_virus"
+  ]
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "early_blight",
+    "name": "Early Blight (Alternaria solani)",
+    "crop": "tomato",
+    "symptoms": "Concentric dark brown rings ('target spots') on older leaves, yellowing margins.",
+    "treatment": "Spray Mancozeb 75 WP @ 2 g/L or Chlorothalonil 75 WP @ 2 g/L upon first appearance.",
+    "prevention": "Crop rotation with non-solanaceous crops; remove lower infected leaves; drip irrigation.",
+    "source": "UAS Bangalore Agricultural Extension Bulletins"
+  },
+  {
+    "id": "late_blight",
+    "name": "Late Blight (Phytophthora infestans)",
+    "crop": "tomato",
+    "symptoms": "Water-soaked dark lesions on leaves with white fungal growth on undersides in humid weather.",
+    "treatment": "Spray Metalaxyl + Mancozeb (Ridomil MZ) @ 2 g/L or Cymoxanil + Mancozeb @ 2 g/L.",
+    "prevention": "Avoid overhead irrigation; destroy volunteer solanaceous weeds; plant certified seeds.",
+    "source": "Indian Phytopathological Society / ICAR-IIHR"
+  },
+  {
+    "id": "early_blight",
+    "name": "Early Blight (Alternaria solani)",
+    "crop": "potato",
+    "symptoms": "Brown circular spots with concentric rings on lower leaves.",
+    "treatment": "Foliar spray of Mancozeb 75 WP @ 2.5 g/L.",
+    "prevention": "Use certified seed tubers; maintain balanced potassium and nitrogen nutrition.",
+    "source": "ICAR-Central Potato Research Institute (CPRI)"
+  },
+  {
+    "id": "late_blight",
+    "name": "Late Blight (Phytophthora infestans)",
+    "crop": "potato",
+    "symptoms": "Rapid blighting of leaves and stems with necrotic lesions.",
+    "treatment": "Prophylactic spray of Mancozeb @ 2.5 g/L; Curative spray of Dimethomorph @ 1 g/L.",
+    "prevention": "Dehaulming 10-15 days prior to harvest; hill up soil well to cover tubers.",
+    "source": "ICAR-CPRI Phytophthora Management Guidelines"
+  },
+  {
+    "id": "bacterial_spot",
+    "name": "Bacterial Spot (Xanthomonas campestris)",
+    "crop": "pepper",
+    "symptoms": "Small, water-soaked, blister-like spots on leaves that turn brown with yellow halos.",
+    "treatment": "Spray Copper Oxychloride 50 WP @ 2.5 g/L + Streptocycline @ 0.1 g/L.",
+    "prevention": "Seed treatment with hot water (50°C for 25 min) or Streptocycline solution; avoid working in wet fields.",
+    "source": "UAS Dharwad Vegetable Pest & Disease Guide"
+  },
+  {
+    "id": "blast",
+    "name": "Blast (Pyricularia grisea)",
+    "crop": "ragi",
+    "symptoms": "Spindle-shaped lesions with grey centres on leaves, neck rot, and finger blast.",
+    "treatment": "Spray Tricyclazole 75 WP @ 0.6 g/L or Carbendazim 50 WP @ 1 g/L.",
+    "prevention": "Use resistant varieties (e.g., GPU-28, ML-365). Avoid excess nitrogen fertilizer.",
+    "source": "ICAR - National Institute of Abiotic Stress Management / UAS Bangalore"
+  }
+]

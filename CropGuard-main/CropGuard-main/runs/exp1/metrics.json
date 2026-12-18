@@ -1,0 +1,133 @@
+{
+  "test_accuracy": 0.26151012891344383,
+  "test_macro_f1": 0.1811637669865682,
+  "classification_report": {
+    "pepper__bacterial_spot": {
+      "precision": 0.5,
+      "recall": 0.09090909090909091,
+      "f1-score": 0.15384615384615385,
+      "support": 33.0
+    },
+    "pepper__healthy": {
+      "precision": 0.24489795918367346,
+      "recall": 0.34285714285714286,
+      "f1-score": 0.2857142857142857,
+      "support": 35.0
+    },
+    "potato__early_blight": {
+      "precision": 0.30612244897959184,
+      "recall": 0.24193548387096775,
+      "f1-score": 0.2702702702702703,
+      "support": 62.0
+    },
+    "potato__healthy": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "potato__late_blight": {
+      "precision": 0.4074074074074074,
+      "recall": 0.22916666666666666,
+      "f1-score": 0.29333333333333333,
+      "support": 48.0
+    },
+    "tomato__bacterial_spot": {
+      "precision": 0.16666666666666666,
+      "recall": 0.0196078431372549,
+      "f1-score": 0.03508771929824561,
+      "support": 51.0
+    },
+    "tomato__early_blight": {
+      "precision": 0.15328467153284672,
+      "recall": 0.5121951219512195,
+      "f1-score": 0.23595505617977527,
+      "support": 41.0
+    },
+    "tomato__healthy": {
+      "precision": 0.42857142857142855,
+      "recall": 0.09090909090909091,
+      "f1-score": 0.15,
+      "support": 33.0
+    },
+    "tomato__late_blight": {
+      "precision": 0.23648648648648649,
+      "recall": 0.603448275862069,
+      "f1-score": 0.33980582524271846,
+      "support": 58.0
+    },
+    "tomato__leaf_mold": {
+      "precision": 0.5714285714285714,
+      "recall": 0.09302325581395349,
+      "f1-score": 0.16,
+      "support": 43.0
+    },
+    "tomato__mosaic_virus": {
+      "precision": 1.0,
+      "recall": 0.038461538461538464,
+      "f1-score": 0.07407407407407407,
+      "support": 26.0
+    },
+    "tomato__septoria_leaf_spot": {
+      "precision": 0.288135593220339,
+      "recall": 0.23943661971830985,
+      "f1-score": 0.26153846153846155,
+      "support": 71.0
+    },
+    "tomato__spider_mites": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 1.0
+    },
+    "tomato__target_spot": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "tomato__yellow_leaf_curl_virus": {
+      "precision": 0.4523809523809524,
+      "recall": 0.4634146341463415,
+      "f1-score": 0.4578313253012048,
+      "support": 41.0
+    },
+    "accuracy": 0.26151012891344383,
+    "macro avg": {
+      "precision": 0.3170254790571976,
+      "recall": 0.19769098428690973,
+      "f1-score": 0.1811637669865682,
+      "support": 543.0
+    },
+    "weighted avg": {
+      "precision": 0.36063903424186106,
+      "recall": 0.26151012891344383,
+      "f1-score": 0.23606314865164807,
+      "support": 543.0
+    }
+  },
+  "source_breakdown": {
+    "plantdoc": {
+      "samples": 543,
+      "accuracy": 0.26151012891344383,
+      "macro_f1": 0.1811637669865682
+    }
+  },
+  "classes": [
+    "pepper__bacterial_spot",
+    "pepper__healthy",
+    "potato__early_blight",
+    "potato__healthy",
+    "potato__late_blight",
+    "tomato__bacterial_spot",
+    "tomato__early_blight",
+    "tomato__healthy",
+    "tomato__late_blight",
+    "tomato__leaf_mold",
+    "tomato__mosaic_virus",
+    "tomato__septoria_leaf_spot",
+    "tomato__spider_mites",
+    "tomato__target_spot",
+    "tomato__yellow_leaf_curl_virus"
+  ]
+}

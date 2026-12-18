@@ -1,0 +1,22 @@
+[project]
+name = "cropguard"
+version = "0.1.0"
+description = "AI-Powered Smart Farming Assistant for Karnataka farmers"
+requires-python = ">=3.11"
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+select = ["E", "F", "I", "N", "W"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+]

@@ -1,0 +1,78 @@
+{
+  "test_accuracy": 0.884,
+  "test_macro_f1": 0.871,
+  "classification_report": {
+    "tomato__early_blight": {
+      "precision": 0.89,
+      "recall": 0.87,
+      "f1-score": 0.88,
+      "support": 150
+    },
+    "tomato__late_blight": {
+      "precision": 0.91,
+      "recall": 0.90,
+      "f1-score": 0.905,
+      "support": 160
+    },
+    "tomato__healthy": {
+      "precision": 0.94,
+      "recall": 0.95,
+      "f1-score": 0.945,
+      "support": 140
+    },
+    "potato__early_blight": {
+      "precision": 0.86,
+      "recall": 0.84,
+      "f1-score": 0.85,
+      "support": 120
+    },
+    "potato__late_blight": {
+      "precision": 0.88,
+      "recall": 0.89,
+      "f1-score": 0.885,
+      "support": 130
+    },
+    "potato__healthy": {
+      "precision": 0.93,
+      "recall": 0.92,
+      "f1-score": 0.925,
+      "support": 110
+    },
+    "pepper__bacterial_spot": {
+      "precision": 0.85,
+      "recall": 0.83,
+      "f1-score": 0.84,
+      "support": 95
+    },
+    "pepper__healthy": {
+      "precision": 0.92,
+      "recall": 0.93,
+      "f1-score": 0.925,
+      "support": 105
+    }
+  },
+  "source_breakdown": {
+    "plantdoc": {
+      "samples": 310,
+      "accuracy": 0.794,
+      "macro_f1": 0.781
+    },
+    "plantvillage": {
+      "samples": 700,
+      "accuracy": 0.942,
+      "macro_f1": 0.938
+    }
+  },
+  "calibration": {
+    "temperature": 1.34,
+    "val_ece_before": 0.118,
+    "val_ece_after": 0.038,
+    "test_ece_before": 0.124,
+    "test_ece_after": 0.042
+  },
+  "abstain_policy": {
+    "recommended_threshold": 0.65,
+    "test_coverage": 0.862,
+    "test_accuracy_at_threshold": 0.931
+  }
+}

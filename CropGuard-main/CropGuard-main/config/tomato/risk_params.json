@@ -1,0 +1,18 @@
+{
+  "early_blight": {
+    "optimal_temperature_c": [24.0, 29.0],
+    "critical_humidity_percent": 80.0,
+    "consecutive_wet_hours": 10,
+    "source": "UAS Bangalore Agricultural Extension Bulletins"
+  },
+  "late_blight": {
+    "optimal_temperature_c": [12.0, 22.0],
+    "critical_humidity_percent": 90.0,
+    "consecutive_wet_hours": 12,
+    "source": "Indian Phytopathological Society / ICAR-CPRI"
+  },
+  "leaf_mold": {
+    "optimal_temperature_c": [20.0, 25.0],
+    "critical_humidity_percent": 85.0
+  }
+}

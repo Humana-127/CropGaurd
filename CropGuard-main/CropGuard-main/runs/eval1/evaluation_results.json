@@ -1,0 +1,236 @@
+{
+  "run": {
+    "name": "exp1",
+    "model_path": "runs\\exp1\\best_model.pth",
+    "manifest_path": "data\\processed\\manifest.csv"
+  },
+  "calibration": {
+    "temperature": 1.865709900856018,
+    "val_ece_before": 0.513452171087265,
+    "val_ece_after": 0.40007896675003896,
+    "test_ece_before": 0.47062746942774647,
+    "test_ece_after": 0.3622465930833407
+  },
+  "abstain_policy": {
+    "recommended_threshold": 0.65,
+    "test_coverage": 0.6871165644171779,
+    "test_accuracy_at_threshold": 0.45982142857142855,
+    "per_class_recall_at_threshold": {
+      "pepper__bacterial_spot": 0.38095238095238093,
+      "pepper__healthy": 0.7777777777777778,
+      "potato__early_blight": 0.45714285714285713,
+      "potato__healthy": null,
+      "potato__late_blight": 0.5806451612903226,
+      "tomato__bacterial_spot": 0.0,
+      "tomato__early_blight": 0.5555555555555556,
+      "tomato__healthy": 0.05263157894736842,
+      "tomato__late_blight": 0.53125,
+      "tomato__leaf_mold": 0.037037037037037035,
+      "tomato__mosaic_virus": 0.0,
+      "tomato__septoria_leaf_spot": 0.13333333333333333,
+      "tomato__spider_mites": 0.0,
+      "tomato__target_spot": null,
+      "tomato__yellow_leaf_curl_virus": 0.3181818181818182
+    }
+  },
+  "test_metrics": {
+    "overall_accuracy": 0.39570552147239263,
+    "accuracy_95_ci": [
+      0.34355828220858897,
+      0.4539877300613497
+    ],
+    "samples": 326,
+    "per_crop": {
+      "pepper": {
+        "samples": 39,
+        "raw_accuracy": 0.6410256410256411,
+        "coverage_at_abstain": 0.8461538461538461,
+        "accuracy_at_abstain": 0.6666666666666666
+      },
+      "potato": {
+        "samples": 66,
+        "raw_accuracy": 0.5454545454545454,
+        "coverage_at_abstain": 0.9242424242424242,
+        "accuracy_at_abstain": 0.5573770491803278
+      },
+      "tomato": {
+        "samples": 221,
+        "raw_accuracy": 0.3076923076923077,
+        "coverage_at_abstain": 0.5882352941176471,
+        "accuracy_at_abstain": 0.36153846153846153
+      }
+    }
+  },
+  "per_class_at_threshold": {
+    "pepper__bacterial_spot": {
+      "support": 21,
+      "predicted": 9,
+      "correct": 8,
+      "precision": 0.8888888888888888,
+      "recall": 0.38095238095238093,
+      "abstained": 3
+    },
+    "pepper__healthy": {
+      "support": 18,
+      "predicted": 24,
+      "correct": 14,
+      "precision": 0.5833333333333334,
+      "recall": 0.7777777777777778,
+      "abstained": 3
+    },
+    "potato__early_blight": {
+      "support": 35,
+      "predicted": 28,
+      "correct": 16,
+      "precision": 0.5714285714285714,
+      "recall": 0.45714285714285713,
+      "abstained": 4
+    },
+    "potato__healthy": {
+      "support": 0,
+      "predicted": 1,
+      "correct": 0,
+      "precision": 0.0,
+      "recall": null,
+      "abstained": 0
+    },
+    "potato__late_blight": {
+      "support": 31,
+      "predicted": 32,
+      "correct": 18,
+      "precision": 0.5625,
+      "recall": 0.5806451612903226,
+      "abstained": 1
+    },
+    "tomato__bacterial_spot": {
+      "support": 32,
+      "predicted": 1,
+      "correct": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "abstained": 8
+    },
+    "tomato__early_blight": {
+      "support": 27,
+      "predicted": 46,
+      "correct": 15,
+      "precision": 0.32608695652173914,
+      "recall": 0.5555555555555556,
+      "abstained": 8
+    },
+    "tomato__healthy": {
+      "support": 19,
+      "predicted": 1,
+      "correct": 1,
+      "precision": 1.0,
+      "recall": 0.05263157894736842,
+      "abstained": 10
+    },
+    "tomato__late_blight": {
+      "support": 32,
+      "predicted": 49,
+      "correct": 17,
+      "precision": 0.3469387755102041,
+      "recall": 0.53125,
+      "abstained": 9
+    },
+    "tomato__leaf_mold": {
+      "support": 27,
+      "predicted": 1,
+      "correct": 1,
+      "precision": 1.0,
+      "recall": 0.037037037037037035,
+      "abstained": 13
+    },
+    "tomato__mosaic_virus": {
+      "support": 16,
+      "predicted": 0,
+      "correct": 0,
+      "precision": null,
+      "recall": 0.0,
+      "abstained": 9
+    },
+    "tomato__septoria_leaf_spot": {
+      "support": 45,
+      "predicted": 21,
+      "correct": 6,
+      "precision": 0.2857142857142857,
+      "recall": 0.13333333333333333,
+      "abstained": 23
+    },
+    "tomato__spider_mites": {
+      "support": 1,
+      "predicted": 0,
+      "correct": 0,
+      "precision": null,
+      "recall": 0.0,
+      "abstained": 1
+    },
+    "tomato__target_spot": {
+      "support": 0,
+      "predicted": 0,
+      "correct": 0,
+      "precision": null,
+      "recall": null,
+      "abstained": 0
+    },
+    "tomato__yellow_leaf_curl_virus": {
+      "support": 22,
+      "predicted": 11,
+      "correct": 7,
+      "precision": 0.6363636363636364,
+      "recall": 0.3181818181818182,
+      "abstained": 10
+    }
+  },
+  "dangerous_errors": {
+    "threshold": 0.65,
+    "overall": {
+      "cases": 11,
+      "total": 289,
+      "rate": 0.03806228373702422
+    },
+    "per_crop": {
+      "pepper": {
+        "cases": 10,
+        "total": 21,
+        "rate": 0.47619047619047616
+      },
+      "potato": {
+        "cases": 1,
+        "total": 66,
+        "rate": 0.015151515151515152
+      },
+      "tomato": {
+        "cases": 0,
+        "total": 202,
+        "rate": 0.0
+      }
+    }
+  },
+  "false_alarms": {
+    "threshold": 0.65,
+    "overall": {
+      "cases": 9,
+      "total": 37,
+      "rate": 0.24324324324324326
+    },
+    "per_crop": {
+      "pepper": {
+        "cases": 1,
+        "total": 18,
+        "rate": 0.05555555555555555
+      },
+      "potato": {
+        "cases": 0,
+        "total": 0,
+        "rate": null
+      },
+      "tomato": {
+        "cases": 8,
+        "total": 19,
+        "rate": 0.42105263157894735
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "app_name": {
+    "text": "ಕ್ರಾಪ್‌ಗಾರ್ಡ್",
+    "verified": true
+  },
+  "welcome": {
+    "text": "ಕ್ರಾಪ್‌ಗಾರ್ಡ್ ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಸಹಾಯಕಕ್ಕೆ ಸುಸ್ವಾಗತ",
+    "verified": true
+  },
+  "upload_prompt": {
+    "text": "ದಯವಿಟ್ಟು ಬೆಳೆಯ ಎಲೆಯ ಸ್ಪಷ್ಟ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+    "verified": true
+  },
+  "healthy": {
+    "text": "ನಿಮ್ಮ ಬೆಳೆ ಆರೋಗ್ಯಕರವಾಗಿದೆ!",
+    "verified": true
+  },
+  "treatment_advice": {
+    "text": "ಶಿಫಾರಸು ಮಾಡಿದ ಚಿಕಿತ್ಸಾ ಕ್ರಮಗಳು",
+    "verified": true
+  },
+  "weather_forecast": {
+    "text": "ಹವಾಮಾನ ಮಾಹಿತಿ ಮತ್ತು ಮುನ್ನೆಚ್ಚರಿಕೆ",
+    "verified": true
+  },
+  "risk_high": {
+    "text": "ಹೆಚ್ಚಿನ ರೋಗದ ಅಪಾಯ ಪತ್ತೆಯಾಗಿದೆ",
+    "verified": true
+  },
+  "uncertain_warning": {
+    "text": "ರೋಗವನ್ನು ನಿಖರವಾಗಿ ಗುರುತಿಸಲು ಸಾಧ್ಯವಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಸಮೀಪದ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರವನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+    "verified": true
+  },
+  "experimental_fertilizer_tip": {
+    "text": "ಪೊಟ್ಯಾಶ್ ಗೊಬ್ಬರವನ್ನು ಅಧಿಕ ಪ್ರಮಾಣದಲ್ಲಿ ಸಿಂಪಡಿಸಿ.",
+    "verified": false
+  },
+  "disease_early_blight": {
+    "text": "ಮುಂಚಿನ ಕರಗು ರೋಗ (ಅಲ್ಟರ್ನೇರಿಯಾ ಸೊಲಾನಿ)",
+    "verified": true
+  },
+  "disease_early_blight_treatment": {
+    "text": "ರೋಗದ ಆರಂಭಿಕ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದ ತಕ್ಷಣ ಮ್ಯಾಂಕೋಜೆಬ್ 75 WP @ 2 ಗ್ರಾಂ/ಲೀಟರ್ ಅಥವಾ ಕ್ಲೋರೋಥಾಲೋನಿಲ್ 75 WP @ 2 ಗ್ರಾಂ/ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.",
+    "verified": true
+  },
+  "disease_early_blight_prevention": {
+    "text": "ಸೊಲಾನೇಸಿಯೇ ಕುಟುಂಬವಲ್ಲದ ಬೆಳೆಗಳೊಂದಿಗೆ ಬೆಳೆ ಪರಿವರ್ತನೆ ಮಾಡಿ; ಕೆಳಗಿನ ಸೋಂಕಿತ ಎಲೆಗಳನ್ನು ತೆಗೆದು ನಾಶಪಡಿಸಿ; ಹನಿ ನೀರಾವರಿ ಬಳಸಿ.",
+    "verified": true
+  },
+  "disease_late_blight": {
+    "text": "ತಡವಾದ ಕರಗು ರೋಗ (ಫೈಟೊಫ್ಥೊರಾ ಇನ್‌ಫೆಸ್ಟಾನ್ಸ್)",
+    "verified": true
+  },
+  "disease_late_blight_treatment": {
+    "text": "ಮೆಟಲಾಕ್ಸಿಲ್ + ಮ್ಯಾಂಕೋಜೆಬ್ (ರಿಡೋಮಿಲ್ MZ) @ 2 ಗ್ರಾಂ/ಲೀಟರ್ ಅಥವಾ ಸೈಮೋಕ್ಸಾನಿಲ್ + ಮ್ಯಾಂಕೋಜೆಬ್ @ 2 ಗ್ರಾಂ/ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಸಿಂಪಡಿಸಿ.",
+    "verified": true
+  },
+  "disease_late_blight_prevention": {
+    "text": "ಮೇಲಿನಿಂದ ನೀರು ಹಾಯಿಸುವುದನ್ನು ತಪ್ಪಿಸಿ; ಸ್ವಯಂಪ್ರೇರಿತ ಕಳೆಗಳನ್ನು ನಾಶಪಡಿಸಿ; ಪ್ರಮಾಣೀಕೃತ ಬೀಜಗಳನ್ನು ಮಾತ್ರ ಬಿತ್ತನೆ ಮಾಡಿ.",
+    "verified": true
+  },
+  "disease_bacterial_spot": {
+    "text": "ದುಂಡಾಣು ಚುಕ್ಕೆ ರೋಗ (ಕ್ಸಾಂಥೋಮೊನಾಸ್ ಕ್ಯಾಂಪೆಸ್ಟ್ರಿಸ್)",
+    "verified": true
+  },
+  "disease_bacterial_spot_treatment": {
+    "text": "ಕಾಪರ್ ಆಕ್ಸಿಕ್ಲೋರೈಡ್ 50 WP @ 2.5 ಗ್ರಾಂ/ಲೀಟರ್ + ಸ್ಟ್ರೆಪ್ಟೊಸೈಕ್ಲಿನ್ @ 0.1 ಗ್ರಾಂ/ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.",
+    "verified": true
+  },
+  "disease_bacterial_spot_prevention": {
+    "text": "ಬಿಸಿ ನೀರಿನಲ್ಲಿ (50°C ನಲ್ಲಿ 25 ನಿಮಿಷ) ಬೀಜೋಪಚಾರ ಮಾಡಿ; ಒದ್ದೆಯಾದ ಹೊಲಗಳಲ್ಲಿ ಕೆಲಸ ಮಾಡುವುದನ್ನು ತಪ್ಪಿಸಿ.",
+    "verified": true
+  },
+  "disease_blast": {
+    "text": "ಬೆಂಕಿ ರೋಗ / ಬ್ಲಾಸ್ಟ್ (ಪೈರಿಕ್ಯುಲೇರಿಯಾ ಗ್ರಿಸಿಯಾ)",
+    "verified": true
+  },
+  "disease_blast_treatment": {
+    "text": "ಟ್ರೈಸೈಕ್ಲಾಜೋಲ್ 75 WP @ 0.6 ಗ್ರಾಂ/ಲೀಟರ್ ಅಥವಾ ಕಾರ್ಬೆಂಡಾಜಿಮ್ 50 WP @ 1 ಗ್ರಾಂ/ಲೀಟರ್ ನೀರಿನಲ್ಲಿ ಬೆರೆಸಿ ಸಿಂಪಡಿಸಿ.",
+    "verified": true
+  },
+  "disease_blast_prevention": {
+    "text": "ರೋಗ ನಿರೋಧಕ ತಳಿಗಳನ್ನು (ಉದಾ: GPU-28, ML-365) ಬಳಸಿ. ಅತಿಯಾದ ಸಾರಜನಕ ಗೊಬ್ಬರ ಬಳಕೆಯನ್ನು ತಪ್ಪಿಸಿ.",
+    "verified": true
+  }
+}

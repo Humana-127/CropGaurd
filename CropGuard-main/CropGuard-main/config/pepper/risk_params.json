@@ -1,0 +1,7 @@
+{
+  "bacterial_spot": {
+    "optimal_temperature_c": [24.0, 30.0],
+    "critical_humidity_percent": 85.0,
+    "source": "UAS Dharwad Vegetable Pest & Disease Guide"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "early_blight": {
+    "optimal_temperature_c": [22.0, 30.0],
+    "critical_humidity_percent": 80.0,
+    "source": "ICAR-Central Potato Research Institute (CPRI)"
+  },
+  "late_blight": {
+    "optimal_temperature_c": [10.0, 20.0],
+    "critical_humidity_percent": 85.0,
+    "source": "ICAR-CPRI Phytophthora Management Guidelines"
+  }
+}

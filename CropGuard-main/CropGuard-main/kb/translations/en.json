@@ -1,0 +1,10 @@
+{
+  "app_name": "CropGuard",
+  "welcome": "Welcome to CropGuard Smart Farming Assistant",
+  "upload_prompt": "Please upload a clear photo of the crop leaf",
+  "healthy": "Your crop is healthy!",
+  "treatment_advice": "Recommended Treatment",
+  "weather_forecast": "Weather Advisory",
+  "risk_high": "High Risk Detected",
+  "uncertain_warning": "Low confidence prediction. Please consult your local Raitha Samparka Kendra."
+}

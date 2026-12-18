@@ -1,0 +1,17 @@
+[
+  "pepper__bacterial_spot",
+  "pepper__healthy",
+  "potato__early_blight",
+  "potato__healthy",
+  "potato__late_blight",
+  "tomato__bacterial_spot",
+  "tomato__early_blight",
+  "tomato__healthy",
+  "tomato__late_blight",
+  "tomato__leaf_mold",
+  "tomato__mosaic_virus",
+  "tomato__septoria_leaf_spot",
+  "tomato__spider_mites",
+  "tomato__target_spot",
+  "tomato__yellow_leaf_curl_virus"
+]
