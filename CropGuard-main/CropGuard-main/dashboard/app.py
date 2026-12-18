@@ -30,7 +30,9 @@ import streamlit.components.v1 as components
 from PIL import Image
 
 # Backend API Configuration
-API_URL = "http://127.0.0.1:8000"
+import os
+
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 DISTRICTS_FILE = Path("config/districts.json")
 CORRECTIONS_FILE = Path("data/corrections.csv")
 
