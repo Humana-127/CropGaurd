@@ -220,45 +220,36 @@ def predict_disease(image_bytes: bytes, crop: str = "tomato"):
         crop_scores = probabilities[crop_indices]
 
 # Normalize scores within the selected crop
-crop_scores = crop_scores / crop_scores.sum()
+        # Only consider classes belonging to the selected crop.
+        crop_indices = [
+            index for index, label in enumerate(CLASSES)
+            if label.startswith(f"{crop}__")
+        ]
 
-sorted_positions = torch.argsort(
-    crop_scores,
-    descending=True
-)
+        if not crop_indices:
+            raise CalibrationUnavailableError(
+                f"No trained classes found for {crop}."
+            )
+
+        # Get scores for the selected crop only.
+        crop_scores = probabilities[crop_indices]
+
+        # Normalize scores within the selected crop.
+        crop_scores = crop_scores / crop_scores.sum()
+
+        sorted_positions = torch.argsort(
+            crop_scores,
+            descending=True
+        )
+
         top_results = []
 
         for position in sorted_positions[:3]:
             class_index = crop_indices[int(position)]
-           score = float(crop_scores[int(position)])
+            score = float(crop_scores[int(position)])
             label = CLASSES[class_index]
 
             top_results.append({
                 "disease_name": label,
                 "confidence": score,
             })
-
-        best = top_results[0]
-        disease_name = best["disease_name"]
-        confidence = best["confidence"]
-
-        is_healthy = disease_name.endswith("__healthy")
-        is_uncertain = confidence < CONFIDENCE_THRESHOLD
-
-        return DiagnosisResult(
-            disease_name=disease_name,
-            pest_name=None,
-            confidence=confidence,
-            is_healthy=is_healthy,
-            is_uncertain=is_uncertain,
-            top_3=top_results,
-            demo_mode=False,
-        )
-
-    except CalibrationUnavailableError:
-        raise
-    except Exception as exc:
-        logger.exception("Disease prediction failed.")
-        raise CalibrationUnavailableError(
-            f"Prediction failed: {exc}"
-        ) from exc
