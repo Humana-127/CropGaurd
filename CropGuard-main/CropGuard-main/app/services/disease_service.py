@@ -218,16 +218,19 @@ def predict_disease(image_bytes: bytes, crop: str = "tomato"):
             )
 
         crop_scores = probabilities[crop_indices]
-        sorted_positions = torch.argsort(
-            crop_scores,
-            descending=True
-        )
 
+# Normalize scores within the selected crop
+crop_scores = crop_scores / crop_scores.sum()
+
+sorted_positions = torch.argsort(
+    crop_scores,
+    descending=True
+)
         top_results = []
 
         for position in sorted_positions[:3]:
             class_index = crop_indices[int(position)]
-            score = float(probabilities[class_index])
+           score = float(crop_scores[int(position)])
             label = CLASSES[class_index]
 
             top_results.append({
