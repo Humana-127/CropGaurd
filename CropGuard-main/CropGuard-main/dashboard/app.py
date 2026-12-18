@@ -709,7 +709,7 @@ if "Farmer" in nav_choice or "ರೈತ" in nav_choice:
             if top_3:
                 with st.expander("📊 " + t("top3_title", lang_code)):
                     for t_item in top_3:
-                        cond_name = t_item['condition']
+                        cond_name = t_item.get("disease_name", t_item.get("condition", "Unknown"))
                         c_display = DISEASE_NAMES_KN.get(cond_name.lower(), cond_name.replace('_', ' ').title()) if is_kannada else cond_name.replace('_', ' ').title()
                         st.progress(min(1.0, t_item["confidence"]), text=f"{c_display}: {t_item['confidence']*100:.1f}%")
 
