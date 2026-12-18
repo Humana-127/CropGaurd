@@ -1,519 +1,261 @@
-"""
-Disease detection and ML inference service.
 
-Features:
-- Loads one training run's artifacts (``runs/<CROPGUARD_RUN>/``): model weights,
-  class labels, and the matching ``evaluation_results.json`` (found by
-  ``run.name``, even when the evaluation lives in a different directory).
-- CPU only execution.
-- Masks output logits strictly to the requested crop's classes.
-- Applies temperature scaling.
-- Returns top-3 predictions with calibrated probabilities.
-- Abstain policy: if the top probability is below the threshold recorded in that
-  run's evaluation, marks is_uncertain=True and advises consulting the local
-  Raitha Samparka Kendra.
-- Refuses to guess: a missing calibration artifact or an unsupported crop is an
-  explicit error, never a silent abstention.
-"""
-
-import io
 import json
 import logging
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from io import BytesIO
 
-import numpy as np
-from PIL import Image
-
-from app.config import get_settings
+from PIL import Image, UnidentifiedImageError
 from app.schemas.diagnosis import DiagnosisResult
 
+logger = logging.getLogger(__name__)
+
+# Optional ML imports
 try:
     import torch
     import torch.nn as nn
-    import torchvision.transforms as T
-except ImportError:
+    import torchvision.transforms as transforms
+    from torchvision import models
+except Exception as exc:
     torch = None
-    T = None
-
-try:
-    import timm
-except ImportError:
-    timm = None
-
-logger = logging.getLogger("CropGuard.DiseaseService")
-
-# Global in-memory model cache
-_LOADED_MODEL = None
-_LOADED_CLASSES: List[str] = []
-_LOADED_TEMPERATURE: Optional[float] = None
-_LOADED_THRESHOLD: Optional[float] = None
-_LOADED_RUN: str = ""
-_LOADED_MODE: str = "unknown"
-_CALIBRATION_SOURCE: Optional[Path] = None
-_INITIALIZED: bool = False
-
-# Canonical classes if no classes file is present on disk. These mirror the 15
-# classes in runs/exp1/classes.json; ragi is intentionally absent because the
-# trained model does not support it.
-FALLBACK_CLASSES = [
-    "tomato__bacterial_spot",
-    "tomato__early_blight",
-    "tomato__late_blight",
-    "tomato__leaf_mold",
-    "tomato__septoria_leaf_spot",
-    "tomato__spider_mites",
-    "tomato__healthy",
-    "potato__early_blight",
-    "potato__late_blight",
-    "potato__healthy",
-    "pepper__bacterial_spot",
-    "pepper__healthy",
-]
+    nn = None
+    transforms = None
+    models = None
+    logger.warning("PyTorch is unavailable: %s", exc)
 
 
-class UnsupportedCropError(ValueError):
-    """Raised when the requested crop has no classes in the loaded model."""
-
-    def __init__(self, crop: str, supported: List[str]):
-        self.crop = crop
-        self.supported = supported
-        super().__init__(
-            f"Crop '{crop}' is not supported by the current model. "
-            f"Supported crops: {', '.join(supported)}."
-        )
+class UnsupportedCropError(Exception):
+    pass
 
 
-class InvalidImageError(ValueError):
-    """Raised when an uploaded image cannot be decoded for live inference."""
+class InvalidImageError(Exception):
+    pass
 
 
-class CalibrationUnavailableError(RuntimeError):
-    """Raised when the selected run has no usable calibration artifact."""
+class CalibrationUnavailableError(Exception):
+    pass
 
 
-def _first_existing(paths: List[Path]) -> Optional[Path]:
-    for path in paths:
-        if path.is_file():
-            return path
-    return None
+BASE_DIR = Path(__file__).resolve().parents[1]
+MODEL_DIR = BASE_DIR / "models"
+MODEL_PATH = MODEL_DIR / "cropguard_model.pth"
+CLASSES_PATH = MODEL_DIR / "cropguard_classes.json"
+
+SUPPORTED_CROPS = ["tomato", "potato", "pepper"]
+
+MODEL = None
+CLASSES = None
+TRANSFORM = None
+MODEL_ERROR = None
+
+# Model scores are not calibrated probabilities.
+# This threshold is a conservative rejection setting, not a guarantee.
+CONFIDENCE_THRESHOLD = 0.70
 
 
-def _read_json(path: Optional[Path]):
-    if path is None or not path.is_file():
-        return None
-    try:
-        with path.open("r", encoding="utf-8") as handle:
-            return json.load(handle)
-    except Exception as exc:
-        logger.warning(f"Could not read {path}: {exc}")
-        return None
+def _normalise_label(label):
+    """Convert the training dataset labels into CropGuard's label format."""
+    crop_part, disease_part = label.split("___", 1)
 
-
-def parse_calibration(data: dict) -> Tuple[Optional[float], Optional[float]]:
-    """Return (temperature, threshold) recorded in an evaluation artifact.
-
-    Both values must be present; there is deliberately no default.
-    """
-    if not isinstance(data, dict):
-        return None, None
-    calibration = data.get("calibration") or {}
-    policy = data.get("abstain_policy") or {}
-    temperature = calibration.get("temperature", data.get("temperature"))
-    threshold = policy.get("recommended_threshold", data.get("recommended_threshold"))
-    if temperature is None or threshold is None:
-        return None, None
-    return float(temperature), float(threshold)
-
-
-def find_run_evaluation(
-    run_name: str, runs_dir: Path = Path("runs")
-) -> Tuple[Optional[Path], dict]:
-    """Find the evaluation artifact whose ``run.name`` names this training run.
-
-    Evaluation may live outside the training directory (exp1 -> runs/eval1), so
-    every evaluation file is checked by its recorded run name.
-    """
-    for path in sorted(runs_dir.glob("*/evaluation_results.json")):
-        data = _read_json(path)
-        if isinstance(data, dict) and (data.get("run") or {}).get("name") == run_name:
-            return path, data
-
-    direct = runs_dir / run_name / "evaluation_results.json"
-    data = _read_json(direct)
-    if isinstance(data, dict):
-        return direct, data
-    return None, {}
-
-
-def resolve_run_artifacts(
-    run_name: str,
-    runs_dir: Path = Path("runs"),
-    models_dir: Path = Path("models"),
-    weights_dir: Path = Path("ml/weights"),
-) -> dict:
-    """Resolve every artifact needed for one training run."""
-    run_dir = runs_dir / run_name
-    evaluation_path, evaluation_data = find_run_evaluation(run_name, runs_dir)
-    return {
-        "run": run_name,
-        "run_dir": run_dir,
-        "classes": _first_existing(
-            [run_dir / "classes.json", models_dir / "classes.json"]
-        ),
-        "model": _first_existing(
-            [
-                run_dir / "best_model.pth",
-                models_dir / "best_model.pth",
-                weights_dir / "best_model.pth",
-            ]
-        ),
-        "evaluation": evaluation_path,
-        "evaluation_data": evaluation_data,
-        "run_args": _read_json(run_dir / "run_args.json") or {},
+    crop_map = {
+        "Tomato": "tomato",
+        "Potato": "potato",
+        "Pepper,_bell": "pepper",
     }
 
+    crop = crop_map.get(crop_part)
 
-def supported_crops(class_names: Optional[List[str]] = None) -> List[str]:
-    """Crop prefixes present in the loaded model's class list."""
-    names = _LOADED_CLASSES if class_names is None else class_names
-    return sorted({name.split("__", 1)[0].lower() for name in names if "__" in name})
+    if crop is None:
+        raise ValueError(f"Unknown crop label: {crop_part}")
+
+    disease = disease_part.lower().strip()
+
+    if disease == "healthy":
+        disease = "healthy"
+    elif disease.startswith("spider_mites"):
+        disease = "spider_mites"
+    else:
+        disease = (
+            disease.replace(" ", "_")
+            .replace("-", "_")
+        )
+
+    return f"{crop}__{disease}"
 
 
-def load_model_and_calibration():
-    """Load one run's classes, calibration, and weights once into memory."""
-    global _LOADED_MODEL, _LOADED_CLASSES, _LOADED_TEMPERATURE, _LOADED_THRESHOLD
-    global _LOADED_RUN, _LOADED_MODE, _CALIBRATION_SOURCE, _INITIALIZED
+def _load_model():
+    global MODEL, CLASSES, TRANSFORM, MODEL_ERROR
 
-    if _INITIALIZED:
+    if MODEL is not None:
         return
 
-    _INITIALIZED = True
+    if torch is None:
+        MODEL_ERROR = "PyTorch or torchvision is unavailable."
+        raise CalibrationUnavailableError(MODEL_ERROR)
 
-    run_name = get_settings().cropguard_run.strip() or "exp1"
-    artifacts = resolve_run_artifacts(run_name)
-    _LOADED_RUN = run_name
-    _LOADED_MODE = str(artifacts["run_args"].get("mode", "unknown"))
+    if not MODEL_PATH.exists() or not CLASSES_PATH.exists():
+        MODEL_ERROR = "Trained model files were not found."
+        raise CalibrationUnavailableError(MODEL_ERROR)
 
-    # 1. Class list: selected run -> shared models dir -> calibration -> fallback
-    loaded_classes = _read_json(artifacts["classes"])
-    if isinstance(loaded_classes, list) and loaded_classes:
-        _LOADED_CLASSES = [str(name) for name in loaded_classes]
+    try:
+        with open(CLASSES_PATH, "r", encoding="utf-8") as file:
+            original_classes = json.load(file)
 
-    if not _LOADED_CLASSES:
-        embedded = artifacts["evaluation_data"].get("classes")
-        if isinstance(embedded, list) and embedded:
-            _LOADED_CLASSES = [str(name) for name in embedded]
+        if len(original_classes) != 15:
+            raise ValueError(
+                f"Expected 15 classes, found {len(original_classes)}."
+            )
 
-    if not _LOADED_CLASSES:
-        _LOADED_CLASSES = list(FALLBACK_CLASSES)
+        CLASSES = [_normalise_label(label) for label in original_classes]
 
-    # 2. Calibration: only from the selected run's evaluation artifact
-    temperature, threshold = parse_calibration(artifacts["evaluation_data"])
-    if temperature is None or threshold is None:
-        _LOADED_TEMPERATURE = None
-        _LOADED_THRESHOLD = None
-        _CALIBRATION_SOURCE = None
-        logger.error(
-            "No calibration found for run '%s' (no evaluation_results.json with "
-            "run.name='%s' carrying a temperature and recommended threshold). "
-            "Diagnoses will be rejected instead of guessing a threshold.",
-            run_name,
-            run_name,
-        )
-    else:
-        _LOADED_TEMPERATURE = temperature
-        _LOADED_THRESHOLD = threshold
-        _CALIBRATION_SOURCE = artifacts["evaluation"]
-        logger.info(
-            "Calibration for run '%s': temperature=%.4f threshold=%.4f from %s",
-            run_name,
-            temperature,
-            threshold,
-            artifacts["evaluation"],
+        model = models.mobilenet_v3_large(weights=None)
+        model.classifier[-1] = nn.Linear(
+            model.classifier[-1].in_features,
+            len(CLASSES)
         )
 
-    # 3. Load Model Weights (CPU only) — requires both torch and timm
-    if torch is not None and timm is not None:
-        model_path = artifacts["model"]
-        if model_path is None:
-            logger.error("No model weights found for run '%s'", run_name)
-        else:
-            try:
-                num_classes = len(_LOADED_CLASSES)
-                model = timm.create_model(
-                    "efficientnet_b0", pretrained=False, num_classes=num_classes
-                )
-                state = torch.load(
-                    model_path, map_location=torch.device("cpu"), weights_only=True
-                )
-                model.load_state_dict(state)
-                model.eval()
-                _LOADED_MODEL = model
-                logger.info(
-                    "Loaded ML model from %s with %s temp on CPU",
-                    model_path,
-                    _LOADED_TEMPERATURE,
-                )
-            except Exception as e:
-                logger.error(f"Error loading model weights from {model_path}: {e}")
-    else:
-        logger.warning(
-            "Real inference disabled (torch available=%s, timm available=%s); "
-            "the labelled demo/synthetic fallback will be used.",
-            torch is not None,
-            timm is not None,
-        )
+        try:
+            state_dict = torch.load(
+                MODEL_PATH,
+                map_location="cpu",
+                weights_only=True
+            )
+        except TypeError:
+            state_dict = torch.load(
+                MODEL_PATH,
+                map_location="cpu"
+            )
+
+        model.load_state_dict(state_dict)
+        model.eval()
+
+        TRANSFORM = transforms.Compose([
+            transforms.Resize(256),
+            transforms.CenterCrop(224),
+            transforms.ToTensor(),
+            transforms.Normalize(
+                mean=[0.485, 0.456, 0.406],
+                std=[0.229, 0.224, 0.225]
+            )
+        ])
+
+        MODEL = model
+        MODEL_ERROR = None
+
+        logger.info("CropGuard MobileNetV3 model loaded successfully.")
+
+    except Exception as exc:
+        MODEL_ERROR = str(exc)
+        logger.exception("Could not load CropGuard model.")
+        raise CalibrationUnavailableError(
+            f"Could not load the trained model: {exc}"
+        ) from exc
 
 
-def model_info() -> Dict:
-    """Metadata about the selected run, for the dashboard footer and crop list."""
-    load_model_and_calibration()
+def supported_crops():
+    return SUPPORTED_CROPS
+
+
+def model_info():
+    try:
+        _load_model()
+        loaded = True
+        error = None
+    except CalibrationUnavailableError as exc:
+        loaded = False
+        error = str(exc)
+
     return {
-        "run": _LOADED_RUN,
-        "mode": _LOADED_MODE,
-        "temperature": _LOADED_TEMPERATURE,
-        "threshold": _LOADED_THRESHOLD,
-        "calibration_source": str(_CALIBRATION_SOURCE) if _CALIBRATION_SOURCE else None,
-        "supported_crops": supported_crops(),
-        "model_loaded": _LOADED_MODEL is not None,
-        "demo_mode": _LOADED_MODEL is None,
+        "run": "mobilenet_v3_large",
+        "mode": "real_inference" if loaded else "unavailable",
+        "model_loaded": loaded,
+        "demo_mode": False,
+        "supported_crops": SUPPORTED_CROPS,
+        "classes": len(CLASSES) if CLASSES else 15,
+        "confidence_threshold": CONFIDENCE_THRESHOLD,
+        "calibration": "not_calibrated",
+        "error": error,
     }
 
 
-def mask_logits_for_crop(logits: np.ndarray, crop: str, class_names: List[str]) -> np.ndarray:
-    """Mask logits of other crops to -1e9 so they are effectively zero in softmax."""
-    masked = logits.copy()
-    crop_prefix = crop.lower().strip() + "__"
-    for idx, c_name in enumerate(class_names):
-        if not c_name.lower().startswith(crop_prefix):
-            masked[idx] = -1e9
-    return masked
+def predict_disease(image_bytes: bytes, crop: str = "tomato"):
+    crop = crop.lower().strip()
 
-
-def softmax_with_temperature(logits: np.ndarray, temperature: float = 1.0) -> np.ndarray:
-    """Compute softmax probabilities with temperature scaling."""
-    temp = max(0.01, temperature)
-    scaled_logits = logits / temp
-    shift_logits = scaled_logits - np.max(scaled_logits)
-    exps = np.exp(shift_logits)
-    sum_exps = np.sum(exps)
-    if sum_exps <= 0:
-        return np.ones_like(logits) / len(logits)
-    return exps / sum_exps
-
-
-DEMO_IMAGES_DIR = Path("data/demo_images")
-DEMO_HASH_TOLERANCE = 10
-_DEMO_HASHES: Optional[Dict[str, int]] = None
-
-# Scripted, clearly-labelled results for the three bundled demo images.
-# These are ONLY used when no trained weights are available.
-DEMO_RESULTS = {
-    "demo_early_blight_tomato.jpg": {
-        "disease_name": "early_blight",
-        "confidence": 0.892,
-        "is_healthy": False,
-        "is_uncertain": False,
-        "top_3": [
-            ("tomato__early_blight", 0.892),
-            ("tomato__late_blight", 0.061),
-            ("tomato__healthy", 0.047),
-        ],
-    },
-    "demo_healthy_tomato.jpg": {
-        "disease_name": None,
-        "confidence": 0.934,
-        "is_healthy": True,
-        "is_uncertain": False,
-        "top_3": [
-            ("tomato__healthy", 0.934),
-            ("tomato__early_blight", 0.039),
-            ("tomato__late_blight", 0.027),
-        ],
-    },
-    "demo_ambiguous_abstain.jpg": {
-        "disease_name": "early_blight",
-        "confidence": 0.412,
-        "is_healthy": False,
-        "is_uncertain": True,
-        "top_3": [
-            ("tomato__early_blight", 0.412),
-            ("tomato__late_blight", 0.318),
-            ("tomato__healthy", 0.270),
-        ],
-    },
-}
-
-
-def _dhash(image: Image.Image, hash_size: int = 8) -> int:
-    """Compute a 64-bit difference hash that survives resize/JPEG re-encoding."""
-    gray = image.convert("L").resize((hash_size + 1, hash_size), Image.Resampling.LANCZOS)
-    pixels = gray.tobytes()
-    bits = 0
-    for row in range(hash_size):
-        offset = row * (hash_size + 1)
-        for col in range(hash_size):
-            bits = (bits << 1) | (1 if pixels[offset + col] > pixels[offset + col + 1] else 0)
-    return bits
-
-
-def _load_demo_hashes() -> Dict[str, int]:
-    """Hash the bundled demo images once."""
-    global _DEMO_HASHES
-    if _DEMO_HASHES is not None:
-        return _DEMO_HASHES
-
-    _DEMO_HASHES = {}
-    for name in DEMO_RESULTS:
-        path = DEMO_IMAGES_DIR / name
-        if not path.exists():
-            continue
-        try:
-            with Image.open(path) as img:
-                _DEMO_HASHES[name] = _dhash(img)
-        except Exception as e:
-            logger.warning(f"Could not hash demo image {path}: {e}")
-    return _DEMO_HASHES
-
-
-def _match_demo_case(image_bytes: bytes) -> Optional[str]:
-    """Return the demo case name if the upload matches a bundled demo image."""
-    hashes = _load_demo_hashes()
-    if not hashes:
-        return None
-    try:
-        with Image.open(io.BytesIO(image_bytes)) as img:
-            candidate = _dhash(img)
-    except Exception:
-        return None
-
-    best_name: Optional[str] = None
-    best_dist = 65
-    for name, ref in hashes.items():
-        dist = (candidate ^ ref).bit_count()
-        if dist < best_dist:
-            best_name, best_dist = name, dist
-
-    if best_name is not None and best_dist <= DEMO_HASH_TOLERANCE:
-        logger.info(f"Demo image matched: {best_name} (hamming distance {best_dist})")
-        return best_name
-    return None
-
-
-def _demo_result(case_name: str) -> DiagnosisResult:
-    """Build a scripted DiagnosisResult for a bundled demo image."""
-    spec = DEMO_RESULTS[case_name]
-    return DiagnosisResult(
-        disease_name=spec["disease_name"],
-        pest_name=None,
-        confidence=spec["confidence"],
-        is_healthy=spec["is_healthy"],
-        is_uncertain=spec["is_uncertain"],
-        top_3=[
-            {
-                "condition": cls.split("__", 1)[1],
-                "class": cls,
-                "confidence": conf,
-            }
-            for cls, conf in spec["top_3"]
-        ],
-        demo_mode=True,
-    )
-
-
-def predict_disease(image_bytes: bytes, crop: str = "tomato") -> DiagnosisResult:
-    """
-    Analyze a leaf photo with crop masking, temperature calibration, top-3
-    outputs, and abstention.
-
-    Raises UnsupportedCropError when the crop has no classes in the loaded model,
-    and CalibrationUnavailableError when the selected run has no calibration
-    artifact (never silently abstains in place of either).
-    """
-    load_model_and_calibration()
-
-    classes = _LOADED_CLASSES
-    crop_lower = crop.lower().strip()
-
-    supported = supported_crops(classes)
-    if crop_lower not in supported:
-        raise UnsupportedCropError(crop_lower, supported)
-
-    if _LOADED_TEMPERATURE is None or _LOADED_THRESHOLD is None:
-        raise CalibrationUnavailableError(
-            f"No calibration artifact available for run '{_LOADED_RUN}'. "
-            "A temperature and abstain threshold recorded by ml/evaluate.py "
-            "are required."
+    if crop not in SUPPORTED_CROPS:
+        raise UnsupportedCropError(
+            f"Unsupported crop: {crop}. Supported crops: {SUPPORTED_CROPS}"
         )
 
-    temperature = _LOADED_TEMPERATURE
-    threshold = _LOADED_THRESHOLD
+    try:
+        image = Image.open(BytesIO(image_bytes)).convert("RGB")
+    except (UnidentifiedImageError, OSError, ValueError) as exc:
+        raise InvalidImageError(
+            "The uploaded file is not a valid image."
+        ) from exc
 
-    # If PyTorch model is loaded, execute live inference
-    if _LOADED_MODEL is not None and torch is not None:
-        try:
-            with Image.open(io.BytesIO(image_bytes)) as img:
-                img = img.convert("RGB")
-                transform = T.Compose([
-                    T.Resize(256),
-                    T.CenterCrop(224),
-                    T.ToTensor(),
-                    T.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-                ])
-                tensor = transform(img).unsqueeze(0)  # Shape: (1, 3, 224, 224)
+    if image.width < 64 or image.height < 64:
+        raise InvalidImageError(
+            "Image is too small. Please upload a clearer leaf image."
+        )
 
-            with torch.no_grad():
-                raw_logits = _LOADED_MODEL(tensor).cpu().numpy()[0]
-        except Exception as e:
-            logger.error(f"Inference error on uploaded image: {e}")
-            raise InvalidImageError(f"Could not decode or process uploaded image: {e}") from e
-    else:
-        # No trained weights: serve a clearly-labelled scripted result for the
-        # bundled demo images, otherwise fall back to a safe abstain state.
-        demo_case = _match_demo_case(image_bytes)
-        if demo_case and demo_case.get("crop") == crop_lower:
-            return _demo_result(demo_case)
+    _load_model()
 
-        # Deterministic crop-specific scores for arbitrary uploads.
-        raw_logits = np.zeros(len(classes), dtype=np.float32)
-        # Give a small base score to classes matching this crop
-        crop_prefix = crop_lower + "__"
-        for i, c in enumerate(classes):
-            if c.startswith(crop_prefix):
-                raw_logits[i] = 4.0 if "healthy" in c else 2.0
+    try:
+        tensor = TRANSFORM(image).unsqueeze(0)
 
-    # 1. Mask logits to chosen crop
-    masked_logits = mask_logits_for_crop(raw_logits, crop_lower, classes)
+        with torch.inference_mode():
+            logits = MODEL(tensor)
+            probabilities = torch.softmax(logits, dim=1)[0]
 
-    # 2. Temperature scaling
-    probs = softmax_with_temperature(masked_logits, temperature)
+        # Only consider classes belonging to the selected crop.
+        crop_indices = [
+            index for index, label in enumerate(CLASSES)
+            if label.startswith(f"{crop}__")
+        ]
 
-    # 3. Rank top-3 predictions
-    sorted_indices = np.argsort(probs)[::-1]
-    top_3 = []
-    for idx in sorted_indices[:3]:
-        full_cls = classes[idx]
-        cond_name = full_cls.split("__", 1)[1] if "__" in full_cls else full_cls
-        p = float(probs[idx])
-        top_3.append({"condition": cond_name, "class": full_cls, "confidence": round(p, 4)})
+        if not crop_indices:
+            raise CalibrationUnavailableError(
+                f"No trained classes found for {crop}."
+            )
 
-    top_idx = sorted_indices[0]
-    top_prob = float(probs[top_idx])
-    top_full_class = classes[top_idx]
-    top_disease = top_full_class.split("__", 1)[1] if "__" in top_full_class else top_full_class
-    is_healthy = "healthy" in top_disease.lower()
+        crop_scores = probabilities[crop_indices]
+        sorted_positions = torch.argsort(
+            crop_scores,
+            descending=True
+        )
 
-    # 4. Abstention check
-    is_uncertain = False
-    if top_prob < threshold:
-        is_uncertain = True
+        top_results = []
 
-    return DiagnosisResult(
-        disease_name=None if is_healthy else top_disease,
-        pest_name=None,
-        confidence=round(top_prob, 4),
-        is_healthy=is_healthy,
-        is_uncertain=is_uncertain,
-        top_3=top_3,
-    )
+        for position in sorted_positions[:3]:
+            class_index = crop_indices[int(position)]
+            score = float(probabilities[class_index])
+            label = CLASSES[class_index]
+
+            top_results.append({
+                "disease_name": label,
+                "confidence": score,
+            })
+
+        best = top_results[0]
+        disease_name = best["disease_name"]
+        confidence = best["confidence"]
+
+        is_healthy = disease_name.endswith("__healthy")
+        is_uncertain = confidence < CONFIDENCE_THRESHOLD
+
+        return DiagnosisResult(
+            disease_name=disease_name,
+            pest_name=None,
+            confidence=confidence,
+            is_healthy=is_healthy,
+            is_uncertain=is_uncertain,
+            top_3=top_results,
+            demo_mode=False,
+        )
+
+    except CalibrationUnavailableError:
+        raise
+    except Exception as exc:
+        logger.exception("Disease prediction failed.")
+        raise CalibrationUnavailableError(
+            f"Prediction failed: {exc}"
+        ) from exc
