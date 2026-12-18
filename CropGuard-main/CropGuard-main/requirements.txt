@@ -9,6 +9,8 @@ aiosqlite>=0.19.0
 
 # Image handling (Pillow is needed by the dashboard and the inference service)
 Pillow>=10.0.0
+torch>=2.1.0
+torchvision>=0.16.0
 # ML inference extras (torch, timm, scikit-learn...) live in requirements-ml.txt.
 # The API and dashboard run in demo/abstain mode without them.
 
