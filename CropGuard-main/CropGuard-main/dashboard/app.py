@@ -32,7 +32,10 @@ from PIL import Image
 # Backend API Configuration
 import os
 
-API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
+API_URL = st.secrets.get(
+    "API_URL",
+    os.getenv("API_URL", "http://127.0.0.1:8000")
+).rstrip("/")
 DISTRICTS_FILE = Path("config/districts.json")
 CORRECTIONS_FILE = Path("data/corrections.csv")
 
